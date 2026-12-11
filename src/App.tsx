@@ -2477,12 +2477,9 @@ function SellerApp({
               {[
                 ["Promo deals", "Free", "Create a code or product offer for your store."],
                 ["Flash sales", "Free", "Run a time-limited deal without a listing fee."],
-                ["Native banner", "From ₦3,500", "Blend into the marketplace discovery feed."],
-                [
-                  "Display banner",
-                  "From ₦5,000",
-                  "High-impact placement across buyer home screens.",
-                ],
+                ["24 hours", "₦5,000", "Display banner for 24 hours."],
+                ["3 days", "₦10,000", "Display banner for 3 days."],
+                ["7 days", "₦20,000", "Display banner for 7 days."],
               ].map(([title, price, copy]) => (
                 <article className="placement-card" key={title}>
                   <div>
