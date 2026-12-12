@@ -2698,6 +2698,7 @@ function SellerApp({
               Back
             </button>
             <SectionTitle title="Profile Settings" subtitle="Edit your account information" />
+            
             <div className="profile-card">
               <div className="avatar">
                 {(user?.email?.split("@")[0] || "SL").slice(0, 2).toUpperCase()}
@@ -2742,7 +2743,8 @@ function SellerApp({
                 <p>{user?.email || "seller@smp.ng"}</p>
               </div>
             </div>
-            <div className={`verification-strip ${verification?.status === "Verified" ? "approved" : verification?.status === "Rejected" ? "" : ""}`}>
+
+            <div className={`verification-strip ${verification?.status === "Verified" ? "approved" : verification?.status === "Rejected" ? "" : ""}`} style={{ marginBottom: "16px" }}>
               <ShieldCheck size={22} />
               <span>
                 <strong>
@@ -2765,47 +2767,29 @@ function SellerApp({
                           : "Verify your account to start selling.")}
                 </small>
               </span>
+              {verification?.status !== "Verified" && (
+                <button
+                  className="button small"
+                  onClick={() => setVerifyModal(true)}
+                >
+                  Verify
+                </button>
+              )}
             </div>
-            {verification?.status !== "Verified" && (
-              <button
-                className="button primary full"
-                style={{ marginTop: "12px", background: "var(--ink)" }}
-                onClick={() => setVerifyModal(true)}
-              >
-                <ShieldCheck size={16} style={{ marginRight: "8px" }} />
-                Verify Account
-              </button>
-            )}
+
+            <SectionTitle title="Bank Details" subtitle="Update your withdrawal information" />
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (user?.uid) {
                   await updateUserData(user.uid, {
-                    displayName: profileName || userData?.displayName,
-                    sellerName: profileBrand || userData?.sellerName,
+                    bankName: profileBank,
+                    accountNumber: profileAccount,
                   });
-                  notify("Profile updated successfully");
+                  notify("Bank details updated successfully");
                 }
               }}
             >
-              <label>
-                Display Name
-                <input
-                  type="text"
-                  value={profileName || userData?.displayName || ""}
-                  onChange={(e) => setProfileName(e.target.value)}
-                  placeholder="Your name"
-                />
-              </label>
-              <label>
-                Brand/Store Name
-                <input
-                  type="text"
-                  value={profileBrand || userData?.sellerName || ""}
-                  onChange={(e) => setProfileBrand(e.target.value)}
-                  placeholder="Your brand name"
-                />
-              </label>
               <label>
                 Bank Name
                 <input
@@ -2826,10 +2810,11 @@ function SellerApp({
                 />
               </label>
               <button className="button primary full" type="submit">
-                Save Changes
+                Save Bank Details
               </button>
             </form>
-            <div style={{ marginTop: "16px", borderTop: "1px solid var(--border)", paddingTop: "16px" }}>
+
+            <div style={{ marginTop: "24px", borderTop: "1px solid var(--border)", paddingTop: "16px" }}>
               <button className="button ghost full" onClick={() => setPage("settings")}>
                 <Settings size={16} style={{ marginRight: "8px" }} />
                 Open Settings
