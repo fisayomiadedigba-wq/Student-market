@@ -169,9 +169,7 @@ function Toast({ toast, onClose }: { toast: Toast; onClose: () => void }) {
 }
 
 const adPrices: Record<string, Record<string, number>> = {
-  "Native banner": { "24 hours": 3500, "3 days": 8500, "7 days": 16500, "1 month": 52000 },
-  "Display banner": { "24 hours": 5000, "3 days": 12000, "7 days": 24000, "1 month": 75000 },
-  "Native + display": { "24 hours": 7500, "3 days": 18000, "7 days": 35000, "1 month": 110000 },
+  "Display banner": { "24 hours": 5000, "3 days": 10000, "7 days": 20000, "1 month": 75000 },
 };
 
 const productImages = [
@@ -452,7 +450,7 @@ function Header({
       <div className="topbar-actions">
         <IconButton
           label="Notifications"
-          onClick={onNotifications || (() => showToastLocal("You are all caught up.", "info"))}
+          onClick={onNotifications}
         >
           <Bell size={19} />
           <i />
@@ -543,11 +541,12 @@ function CustomerApp({
   const [selectedColor, setSelectedColor] = useState<string>("");
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [deliveryAddresses, setDeliveryAddresses] = useState<string[]>([]);
-  const [walletBalance, setWalletBalance] = useState(12500);
+  const [walletBalance, setWalletBalance] = useState(0);
   const [fundAmount, setFundAmount] = useState("");
   const [fundModal, setFundModal] = useState(false);
   const [showNativeAd, setShowNativeAd] = useState(true);
   const [editingName, setEditingName] = useState(false);
+  const [editingNameValue, setEditingNameValue] = useState("");
   const filtered = products.filter((p) =>
     `${p.name} ${p.category} ${p.sellerId}`.toLowerCase().includes(search.toLowerCase()),
   );
@@ -837,23 +836,7 @@ function CustomerApp({
               <Search size={19} />
               Search products, brands & student stores
             </button>
-            {showNativeAd && (
-              <div className="native-ad-banner">
-                <div className="ad-content">
-                  <span className="ad-label">Sponsored</span>
-                  <h4>Featured Campus Store</h4>
-                  <p>Discover verified sellers offering discounts on study essentials.</p>
-                  <button className="button small">Learn more</button>
-                </div>
-                <button
-                  className="ad-close"
-                  onClick={() => setShowNativeAd(false)}
-                  aria-label="Close ad"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            )}
+            <SectionTitle title="Flash deals" action="See all" onAction={() => setPage("browse")} />
             <section className="hero">
               <div>
                 <span>Semester deals</span>
@@ -863,7 +846,6 @@ function CustomerApp({
                 </button>
               </div>
             </section>
-            <SectionTitle title="Flash deals" action="See all" onAction={() => setPage("browse")} />
             <div className="product-grid">
               {products.slice(0, 4).map((p) => (
                 <ProductCard
@@ -1106,13 +1088,20 @@ function CustomerApp({
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <input
                       type="text"
-                      value={userName}
-                      onChange={(e) => {
-                        if (user?.uid) {
-                          updateUserData(user.uid, { displayName: e.target.value });
+                      value={editingNameValue}
+                      onChange={(e) => setEditingNameValue(e.target.value)}
+                      onBlur={async () => {
+                        if (user?.uid && editingNameValue) {
+                          await updateUserData(user.uid, { displayName: editingNameValue });
+                        }
+                        setEditingName(false);
+                      }}
+                      onKeyDown={async (e) => {
+                        if (e.key === "Enter" && user?.uid && editingNameValue) {
+                          await updateUserData(user.uid, { displayName: editingNameValue });
+                          setEditingName(false);
                         }
                       }}
-                      onBlur={() => setEditingName(false)}
                       autoFocus
                       style={{ padding: "4px 8px", fontSize: "17px", fontWeight: 700, borderRadius: "6px", border: "1px solid var(--line)" }}
                     />
@@ -1121,7 +1110,10 @@ function CustomerApp({
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <h3>{userName}</h3>
                     <button
-                      onClick={() => setEditingName(true)}
+                      onClick={() => {
+                        setEditingNameValue(userName);
+                        setEditingName(true);
+                      }}
                       style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--muted)" }}
                     >
                       <Pen size={14} />
@@ -1164,14 +1156,11 @@ function CustomerApp({
               <button onClick={() => setFundModal(true)}>Fund wallet</button>
             </div>
             <div className="stack transactions">
-              <p>
-                <span>Welcome credit</span>
-                <b>+{money(5000)}</b>
-              </p>
-              <p>
-                <span>Referral reward</span>
-                <b>+{money(7500)}</b>
-              </p>
+              {walletBalance === 0 && (
+                <p style={{ textAlign: "center", color: "var(--muted)", padding: "20px" }}>
+                  No transactions yet
+                </p>
+              )}
             </div>
           </>
         )}
@@ -1980,7 +1969,7 @@ function SellerApp({
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [pinModal, setPinModal] = useState<{ order: Order; pin: string } | null>(null);
   const [orderDetailModal, setOrderDetailModal] = useState<Order | null>(null);
-  const [balance, setBalance] = useState(486200);
+  const [balance, setBalance] = useState(0);
   const [loading, setLoading] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const sellerName =
@@ -2656,7 +2645,7 @@ function SellerApp({
               <div>
                 <small>Withdrawable balance</small>
                 <h2>{money(balance)}</h2>
-                <p>GTBank •••• 4821</p>
+                <p>Connect your bank account to withdraw</p>
               </div>
             </div>
             {balance > 0 && (
@@ -2694,22 +2683,11 @@ function SellerApp({
               Withdraw {balance > 0 ? money(balance * 0.935) : "full balance"}
             </button>
             <div className="stack transactions">
-              <p>
-                <span>Order payout · #SMP-4061</span>
-                <b>+{money(32000)}</b>
-              </p>
-              <p>
-                <span>Commission (6.5%)</span>
-                <b>−{money(2080)}</b>
-              </p>
-              <p>
-                <span>Net received</span>
-                <b>+{money(29920)}</b>
-              </p>
-              <p>
-                <span>Promotion fee · STUDENT10</span>
-                <b>−{money(25000)}</b>
-              </p>
+              {balance === 0 && (
+                <p style={{ textAlign: "center", color: "var(--muted)", padding: "20px" }}>
+                  No transactions yet
+                </p>
+              )}
             </div>
           </>
         )}
@@ -2788,6 +2766,16 @@ function SellerApp({
                 </small>
               </span>
             </div>
+            {verification?.status !== "Verified" && (
+              <button
+                className="button primary full"
+                style={{ marginTop: "12px", background: "var(--ink)" }}
+                onClick={() => setVerifyModal(true)}
+              >
+                <ShieldCheck size={16} style={{ marginRight: "8px" }} />
+                Verify Account
+              </button>
+            )}
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -2841,14 +2829,6 @@ function SellerApp({
                 Save Changes
               </button>
             </form>
-            <button
-              className="button primary full"
-              style={{ marginTop: "12px", background: "var(--ink)" }}
-              onClick={() => setVerifyModal(true)}
-            >
-              <ShieldCheck size={16} style={{ marginRight: "8px" }} />
-              Verify Account
-            </button>
             <div style={{ marginTop: "16px", borderTop: "1px solid var(--border)", paddingTop: "16px" }}>
               <button className="button ghost full" onClick={() => setPage("settings")}>
                 <Settings size={16} style={{ marginRight: "8px" }} />
@@ -3302,6 +3282,7 @@ function AdminApp({
   setPromotions,
   onLogout,
   showToast,
+  userData,
 }: {
   vendors: Vendor[];
   setVendors: React.Dispatch<React.SetStateAction<Vendor[]>>;
@@ -3312,39 +3293,49 @@ function AdminApp({
   setPromotions: React.Dispatch<React.SetStateAction<Promotion[]>>;
   onLogout: () => void;
   showToast: (message: string, type?: "success" | "error" | "info") => void;
+  userData: UserData | null;
 }) {
   const [page, setPage] = useState<
     "dashboard" | "vendors" | "orders" | "refunds" | "promotions" | "analytics" | "profile" | "categories"
   >("dashboard");
   const [menu, setMenu] = useState(false);
-  const [adminName, setAdminName] = useState("Ops Admin");
-  const [adminEmail, setAdminEmail] = useState("ops@smp.ng");
+  const [adminName, setAdminName] = useState(userData?.displayName || "");
+  const [adminEmail, setAdminEmail] = useState(userData?.email || "");
+  const [editingAdminName, setEditingAdminName] = useState(false);
+  const [editingAdminNameValue, setEditingAdminNameValue] = useState("");
   const [orderDetailModal, setOrderDetailModal] = useState<Order | null>(null);
   const [categories, setCategories] = useState<string[]>(["Electronics", "Fashion", "Study", "Food", "Sports"]);
   const [newCategory, setNewCategory] = useState("");
   const updateVendor = async (id: string, status: Vendor["status"], reason = "") => {
-    const vendor = vendors.find((item) => item.id === id);
-    await updateRecord("vendors", id, { status, rejectionReason: reason });
-    if (vendor?.ownerUid) {
-      await updateUserData(vendor.ownerUid, {
-        verificationStatus:
-          status === "Verified" ? "approved" : status === "Rejected" ? "rejected" : "pending",
-        rejectionReason: reason,
-        ...(status === "Verified" ? { sellerName: vendor.name } : {}),
-      });
-      await createRecord("notifications", {
-        userId: vendor.ownerUid,
-        title: status === "Verified" ? "Seller verification approved" : "Verification update",
-        message:
-          status === "Verified"
-            ? "Your storefront is verified. You can now publish products."
-            : reason || `Your verification status changed to ${status}.`,
-        read: false,
-      });
+    try {
+      const vendor = vendors.find((item) => item.id === id);
+      if (!vendor) return;
+      
+      await updateRecord("vendors", id, { status, rejectionReason: reason });
+      
+      if (vendor?.ownerUid) {
+        await updateUserData(vendor.ownerUid, {
+          verificationStatus:
+            status === "Verified" ? "approved" : status === "Rejected" ? "rejected" : "pending",
+          rejectionReason: reason,
+          ...(status === "Verified" ? { sellerName: vendor.name } : {}),
+        });
+        await createRecord("notifications", {
+          userId: vendor.ownerUid,
+          title: status === "Verified" ? "Seller verification approved" : "Verification update",
+          message:
+            status === "Verified"
+              ? "Your storefront is verified. You can now publish products."
+              : reason || `Your verification status changed to ${status}.`,
+          read: false,
+        });
+      }
+      setVendors((all) =>
+        all.map((item) => (item.id === id ? { ...item, status, rejectionReason: reason } : item)),
+      );
+    } catch (error) {
+      console.error("Error updating vendor:", error);
     }
-    setVendors((all) =>
-      all.map((item) => (item.id === id ? { ...item, status, rejectionReason: reason } : item)),
-    );
   };
 
   const addCategory = () => {
@@ -3369,8 +3360,20 @@ function AdminApp({
     setRefunds((all) => all.map((r) => (r.id === id ? { ...r, status } : r)));
   };
   const approvePromo = async (id: string) => {
+    const promo = promotions.find((p) => p.id === id);
     await updateRecord("promotions", id, { status: "Approved" });
     setPromotions((all) => all.map((p) => (p.id === id ? { ...p, status: "Approved" } : p)));
+    
+    // Find the vendor associated with this promotion
+    const vendor = vendors.find((v) => v.name === promo?.vendor);
+    if (vendor?.ownerUid) {
+      await createRecord("notifications", {
+        userId: vendor.ownerUid,
+        title: "Promotion approved - Payment required",
+        message: `Your promotion "${promo?.title}" has been approved. Please pay ${money(promo?.fee || 0)} to make it live.`,
+        read: false,
+      });
+    }
   };
   const labels = {
     dashboard: ["Dashboard", "Real-time marketplace health across partner campuses."],
@@ -3770,8 +3773,45 @@ function AdminApp({
               <SectionTitle title="Admin Profile" subtitle="Edit your account information" />
               <div className="profile-card" style={{ marginBottom: "20px" }}>
                 <div className="avatar">OA</div>
-                <div>
-                  <h3>{adminName}</h3>
+                <div style={{ flex: 1 }}>
+                  {editingAdminName ? (
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <input
+                        type="text"
+                        value={editingAdminNameValue}
+                        onChange={(e) => setEditingAdminNameValue(e.target.value)}
+                        onBlur={async () => {
+                          if (editingAdminNameValue) {
+                            setAdminName(editingAdminNameValue);
+                            showToast("Profile updated successfully", "success");
+                          }
+                          setEditingAdminName(false);
+                        }}
+                        onKeyDown={async (e) => {
+                          if (e.key === "Enter" && editingAdminNameValue) {
+                            setAdminName(editingAdminNameValue);
+                            showToast("Profile updated successfully", "success");
+                            setEditingAdminName(false);
+                          }
+                        }}
+                        autoFocus
+                        style={{ padding: "4px 8px", fontSize: "17px", fontWeight: 700, borderRadius: "6px", border: "1px solid var(--line)" }}
+                      />
+                    </div>
+                  ) : (
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <h3>{adminName}</h3>
+                      <button
+                        onClick={() => {
+                          setEditingAdminNameValue(adminName);
+                          setEditingAdminName(true);
+                        }}
+                        style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--muted)" }}
+                      >
+                        <Pen size={14} />
+                      </button>
+                    </div>
+                  )}
                   <p>{adminEmail}</p>
                 </div>
               </div>
@@ -4006,6 +4046,7 @@ export default function App() {
         setPromotions={setPromotions}
         onLogout={logout}
         showToast={showToast}
+        userData={userData}
       />
       {toasts.length > 0 && (
         <div className="toast-container">
