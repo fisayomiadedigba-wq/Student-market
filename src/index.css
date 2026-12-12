@@ -4,21 +4,21 @@
 :root {
   font-family: "Instrument Sans", sans-serif;
   color: #0f172a;
-  background: #f8fafc;
-  --ink: #0f172a;
-  --orange: #e8612d;
-  --wine: #711d3c;
-  --line: #e2e8f0;
-  --muted: #64748b;
-  --panel: #fff;
-  --soft: #f7f1f3;
+  background: #ffffff;
+  --ink: #1e293b;
+  --orange: #ff9f43;
+  --wine: #ff6b6b;
+  --line: #f0f0f0;
+  --muted: #94a3b8;
+  --panel: #ffffff;
+  --soft: #fff4e6;
   --success: #047857;
   --danger: #b91c1c;
 }
 
 body {
   min-width: 320px;
-  background: radial-gradient(circle at 10% 0%, #fff0e8 0, transparent 28rem), #f8fafc;
+  background: radial-gradient(circle at 10% 0%, #fff4e6 0, transparent 28rem), #ffffff;
 }
 * {
   box-sizing: border-box;
